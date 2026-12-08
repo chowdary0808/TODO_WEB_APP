@@ -1,0 +1,66 @@
+﻿body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f0f0;
+}
+
+h1,
+h2 {
+    text-align: center;
+}
+
+.input-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+#input-todo {
+    width: 250px;
+    height: 25px;
+    font-size: 1.25rem;
+}
+
+#add-todo {
+    height: 40px;
+    width: 40px;
+    border-radius: 20px;
+    border: none;
+    background-color: lightgreen;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.todo-container {
+    width: 80vw;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.todo {
+    background-color: lightsteelblue;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0px 10px;
+    font-size: 1.25rem;
+}
+
+.actions > form {
+    display: inline-block;
+}
+
+.actions > form > button {
+    font-family: Arial, sans-serif;
+    background-color: lightcoral;
+    color: white;
+    border: none;
+    padding: 5px;
+    cursor: pointer;
+    font-size: 1.25rem;
+    border-radius: 10px;
+}
