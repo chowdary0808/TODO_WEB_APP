@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo App</title>
+    {% if error %}
+    <p style="color: red; text-align: center;">{{ error }}</p>
+    {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
     <h1>Todo App</h1>
     <form action="{{ url_for('home') }}" class="input-container" method="POST">
@@ -20,7 +25,7 @@
             <p>{{ todo.title }}</p>
             <div class="actions">
                 <form action="{{ url_for('checked', todo_id=todo.id) }}" method="POST">
-                    <input type="checkbox"{% if todo.completed %} checked{% endif %} onchange="this.form.submit()">
+                    <input type="checkbox" {% if todo.completed %} checked{% endif %} onchange="this.form.submit()">
                 </form>
                 <form action="{{ url_for('delete', todo_id=todo.id) }}" method="POST">
                     <button>Delete</button>
@@ -30,4 +35,5 @@
         {% endfor %}
     </div>
 </body>
+
 </html>
