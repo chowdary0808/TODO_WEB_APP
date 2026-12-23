@@ -41,6 +41,14 @@
         <input type="text" placeholder="Enter Todo" id="input-todo" name="todo">
         <!-- type="date" shows a calendar. required blocks submit if no date is chosen. -->
         <input type="date" id="due-date" name="due_date" required>
+        <!-- name="priority" is the key Flask reads in todo_routes.py. 
+         The 3 values must match python: low, medium, high.
+         selected on medium means a new task starts as medium.-->
+        <select name="priority" id="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+        </select>
         <button id="add-todo" type="submit">+</button>
     </form>
 
@@ -57,10 +65,11 @@
     <div class="filters">
         <!-- Python sends todo_filter ('all', 'overdue', 'completed', or 'active').
              Whichever button matches gets the extra "active-filter" class so it stays colored. -->
-        <a class="app-button {% if todo_filter == 'all' %}active-filter{% endif %}" href="{{url_for('todos', filter='all', q=q)}}">ALL</a>
-        <a class="app-button {% if todo_filter == 'overdue' %}active-filter{% endif %}" href="{{url_for('todos', filter='overdue', q=q)}}">OVERDUE</a>
-        <a class="app-button {% if todo_filter == 'completed' %}active-filter{% endif %}" href="{{url_for('todos', filter='completed', q=q)}}">COMPLETED</a>
-        <a class="app-button {% if todo_filter == 'active' %}active-filter{% endif %}" href="{{url_for('todos', filter='active', q=q)}}">ACTIVE</a>
+        <a class="app-button {% if todo_filter == 'all' %}active-filter{% endif %}" href="{{url_for('todos', filter='all', q=q)}}">ALL ({{counts["all"] }})</a>
+        <a class="app-button {% if todo_filter == 'overdue' %}active-filter{% endif %}" href="{{url_for('todos', filter='overdue', q=q)}}">OVERDUE ({{counts["overdue"] }})</a> 
+        <a class="app-button {% if todo_filter == 'completed' %}active-filter{% endif %}" href="{{url_for('todos', filter='completed', q=q)}}">COMPLETED ({{counts["completed"] }})</a>
+        <a class="app-button {% if todo_filter == 'active' %}active-filter{% endif %}" href="{{url_for('todos', filter='active', q=q)}}">ACTIVE ({{counts["active"] }})</a>
+
     </div>  
 
 
@@ -76,6 +85,9 @@
 
             <!-- overdue adds the red class only when Python set todo.overdue to True. -->
             <small class="{% if todo.overdue %}overdue{% endif %}">{{ todo.due_text }}</small>
+
+            <!--Python sends todo priority from the database: low, medium, high.-->
+            <small>priority: {{todo.priority}}</small>
 
             <div class="actions">
                 <!-- CHECKBOX
@@ -110,6 +122,15 @@
                     <input type="hidden" name="q" value="{{ q }}">
                     <input type="text" name="title" value="{{ todo.title }}">
                     <input type="date" name="due_date" value="{{todo.due_date[:10]}}" required>
+                    <!-- name = "priority" must match python: request.form.get("priority").
+                     selected marks the current value, so the dropdown shows this task's priority.-->
+                     <select name="priority" >
+                        <option value="low" {% if todo.priority == "low" %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if todo.priority == "medium" %}selected{% endif %}>Medium</option>
+                        <option value="high" {% if todo.priority == "high" %}selected{% endif %}>High</option>
+                     </select>
+
+
                     <button>update</button>
                 </form>
             </div>
