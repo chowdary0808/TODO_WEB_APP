@@ -1,4 +1,5 @@
-﻿body {
+﻿/* Page basics */
+body {
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 0;
@@ -10,6 +11,7 @@ h2 {
     text-align: center;
 }
 
+/* Add form and search form both use this: center the input and button. */
 .input-container {
     display: flex;
     justify-content: center;
@@ -63,4 +65,203 @@ h2 {
     cursor: pointer;
     font-size: 1.25rem;
     border-radius: 10px;
+}
+
+/* Shown when there are no todos, or search finds nothing. */
+.empty-message {
+    text-align: center;
+    color: #666;
+    font-size: 1.25rem;
+    margin-top: 20px;
+}
+
+.error {
+    color: red;
+    text-align: center;
+}
+
+/* Added when a todo is completed. */
+.completed {
+    text-decoration: line-through;
+    color: red;
+}
+
+/* Delete stays clickable only after the todo is checked. */
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Added when Python marks the due date as overdue. */
+.overdue {
+    color: red;
+    font-weight: bold;
+}
+
+
+.filters {
+    display:flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.filters >a {
+    text-decoration: none;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #f0f0f0;
+}
+
+/* Weather page title: bold and centered. */
+.weather-page h1 {
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Current weather card in the middle of the page. */
+.weather {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 80vw;
+    max-width: 480px;
+    margin: 20px auto;
+    padding: 16px;
+    background-color: lightsteelblue;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+    text-align: center;
+    font-size: 1.25rem;
+}
+
+.weather p {
+    margin: 0;
+}
+
+/* City search row under the weather cards. */
+.weather-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 20px auto;
+}
+
+.weather-form input {
+    width: 250px;
+    height: 32px;
+    font-size: 1.1rem;
+}
+
+.weather-form button {
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: lightsteelblue;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+/* Forecast row: day cards sit side by side.
+   flex-wrap lets them drop to the next line on a small screen. */
+.forecast {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 90vw;
+    max-width: 1100px;
+    margin: 20px auto;
+}
+
+/* One day card. column keeps date / temp / description / icon stacked
+   so long text does not spill out the sides of the card. */
+.forecast-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    width: 160px;
+    padding: 12px 8px;
+    background-color: lightsteelblue;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
+    text-align: center;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.forecast-item p {
+    margin: 0;
+    width: 100%;
+}
+
+.forecast-item img {
+    display: block;
+    max-width: 50px;
+    height: auto;
+}
+
+/* Launcher page: title in the middle */
+.apps-page h1 {
+    text-align: center;
+}
+
+/* Put the two app buttons side by side, centered */
+.app-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+/* Make each <a> look like a big clickable button */
+.app-button {
+    display: inline-block;
+    width: 180px;
+    padding: 18px 24px;
+    background-color: lightsteelblue;
+    color: black;
+    text-decoration: none; /* removes the default underline on links */
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 0 8px 0 rgba(0, 0, 0, 0.1);
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Optional: slight feedback when the mouse is over a button */
+.app-button:hover {
+    background-color: #9eb6d1;
+}
+/* Stays highlighted for whichever filter is currently selected, even after moving the mouse away. */
+.filters > a.active-filter {
+    background-color: #9eb6d1;
+    color: black;
+}
+/* One-time messages from flash(). */
+.flash-success {
+    color: green;
+    text-align: center;
+    font-weight: bold;
+}
+
+.flash-error {
+    color: red;
+    text-align: center;
+    font-weight: bold;
 }

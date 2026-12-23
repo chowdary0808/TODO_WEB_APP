@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications</title>
+    <!--Reuse the same CSS file the todo and weather pages already use.-->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="apps-page">
+    <!-- This page is the front door. It does not talk to the weather API
+         or the todo database. It only sends the user to another page.-->
+    <h1>My Applications</h1>
+    <!-- app-links is a CSS class we can style later.
+        Each <a> is a button-like link to one mini-app.  -->
+    <div class="app-links">
+                <!-- url_for('todos') will become /todos after we rename the todo route.
+             For now the link text is ready; the route comes in the next step. -->
+        <a class="app-button" href="{{ url_for('todos') }}">Todo List</a>
+        <a class="app-button" href="{{ url_for('weather') }}">Weather</a>
+    </div>
+</body>
+</html>

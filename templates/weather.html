@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather</title>
+    <!-- Same stylesheet as the todo page. url_for builds /static/css/style.css. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="weather-page">
+    <h1>Weather</h1>
+        <!-- Back to the app Launcher at "/".
+        url_for('apps') uses the apps() function in app_routes.py. -->
+        <p style="text-align: center;">
+            <a class="app-button" href="{{url_for('apps')}}">Home</a>
+        </p>
+
+    <!-- Shown only when Flask passes error="City not found". -->
+    {% if error %}
+    <p class="error">{{error}}</p>
+    {% endif %}
+
+    <!-- Current weather box. Values come from the cleaned weather dictionary. -->
+    <div class="weather">
+        <p>Weather : {{weather.city}}</p>
+        <p>Temperature: {{weather.temperature}}°C</p>
+        <p>Description: {{weather.description}}</p>
+        <p>Humidity: {{weather.humidity}}%</p>
+        <p>Wind Speed: {{weather.wind_speed}} km/h</p>
+        <img src="http://openweathermap.org/img/w/{{ weather.icon }}.png">
+    </div>
+
+    <!-- Forecast sits outside the current-weather box so it can be a horizontal row.
+         {% if forecast %} hides this whole block until a successful search fills the list.
+         {% endif %} must close this if, or Jinja crashes. -->
+    {% if forecast %}
+    <div class="forecast">
+        <!-- One card per day. item.time / temperature / description / icon
+             match the keys we built in app_todo.py. -->
+        {% for item in forecast %}
+        <div class="forecast-item">
+            <p>{{item.time}}</p>
+            <p>{{item.temperature}}°C</p>
+            <p>{{item.description}}</p>
+            <img src="http://openweathermap.org/img/w/{{ item.icon }}.png">
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- One form is enough. Same city search loads current weather and forecast. -->
+    <form class="weather-form" action="{{ url_for('weather')}}" method="POST">
+        <input type="text" name = "city" placeholder="Enter city name">
+        <button type="submit">Get the Weather</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Secrets — never push the real .env
+.env
+
+# Python / Flask local junk
+venv/
+__pycache__/
+*.pyc
+
+# Local database file (optional — remove this line if you want to share sample data)
+# todos.db

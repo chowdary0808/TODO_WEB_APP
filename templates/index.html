@@ -5,35 +5,120 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todo App</title>
-    {% if error %}
-    <p style="color: red; text-align: center;">{{ error }}</p>
-    {% endif %}
+    <!-- CSS lives in static/css. url_for builds the correct /static/... link. -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
+    <!-- Error moved into body, under the form later in the original plan.
+         It is shown only when Flask passes error=... -->
+    {% if error %}
+    <p style="color: red; text-align: center;">{{ error }}</p>
+    {% endif %}
+
+    <!-- Flash messages.
+     get_flashed_messages read messages saved by flash() in python.
+     with_categories=True also gives us the second value: "success" or "error".-->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <p class="flash-{{ category }}">{{message}}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
     <h1>Todo App</h1>
-    <form action="{{ url_for('home') }}" class="input-container" method="POST">
+        <!-- Back to the app Launcher at "/".
+        url_for('apps') uses the apps() function in app_routes.py. -->
+        <p style="text-align: center;">
+            <a class="app-button" href="{{url_for('apps')}}">Home</a>
+        </p>
+
+    <!-- ADD FORM
+         method POST, because adding changes the database.
+         name="todo" and name="due_date" are the keys Flask reads. -->
+    <form action="{{ url_for('todos') }}" class="input-container" method="POST">
         <input type="text" placeholder="Enter Todo" id="input-todo" name="todo">
+        <!-- type="date" shows a calendar. required blocks submit if no date is chosen. -->
+        <input type="date" id="due-date" name="due_date" required>
         <button id="add-todo" type="submit">+</button>
     </form>
 
+    <!-- SEARCH FORM
+         method GET, because search only reads data.
+         The text goes into the URL: /home?q=sql
+         value="{{ q }}" keeps the typed text after the search. -->
+    <form action="{{ url_for('todos') }}" method="GET" class="input-container">
+        <input type="text" name="q" placeholder="Search todos" value="{{ q }}">
+        <button type="submit">Search</button>
+    </form>
+
     <h2>Todos</h2>
+    <div class="filters">
+        <!-- Python sends todo_filter ('all', 'overdue', 'completed', or 'active').
+             Whichever button matches gets the extra "active-filter" class so it stays colored. -->
+        <a class="app-button {% if todo_filter == 'all' %}active-filter{% endif %}" href="{{url_for('todos', filter='all', q=q)}}">ALL</a>
+        <a class="app-button {% if todo_filter == 'overdue' %}active-filter{% endif %}" href="{{url_for('todos', filter='overdue', q=q)}}">OVERDUE</a>
+        <a class="app-button {% if todo_filter == 'completed' %}active-filter{% endif %}" href="{{url_for('todos', filter='completed', q=q)}}">COMPLETED</a>
+        <a class="app-button {% if todo_filter == 'active' %}active-filter{% endif %}" href="{{url_for('todos', filter='active', q=q)}}">ACTIVE</a>
+    </div>  
+
+
+    <!-- EMPTY STATE
+         If the list is empty, show the message instead of a blank area. -->
+    {% if todos %}
     <div class="todo-container">
         {% for todo in todos %}
         <div class="todo">
+            <!-- completed adds the strike-through class from CSS. -->
+            <!-- <p class="{% if todo.completed %}completed{% endif %}">{{ todo.title }}</p> -->
             <p>{{ todo.title }}</p>
+
+            <!-- overdue adds the red class only when Python set todo.overdue to True. -->
+            <small class="{% if todo.overdue %}overdue{% endif %}">{{ todo.due_text }}</small>
+
             <div class="actions">
+                <!-- CHECKBOX
+                     Posts to /checked/<id> to flip completed between 0 and 1.
+                     Completed tasks stay saved in todos.db and show up under COMPLETED. -->
                 <form action="{{ url_for('checked', todo_id=todo.id) }}" method="POST">
-                    <input type="checkbox" {% if todo.completed %} checked{% endif %} onchange="this.form.submit()">
+                    <!-- Hidden fields travel with the POST so python knows which tab we were on.-->
+                    <input type="hidden" name="filter" value="{{ todo_filter }}">
+                    <input type="hidden" name="q" value="{{ q }}">
+                    {% if todo.completed %}
+                    <button type ="submit">Completed</button>
+                    {% else %}
+                    <button type ="submit">Complete</button>
+                    {% endif %}
                 </form>
-                <form action="{{ url_for('delete', todo_id=todo.id) }}" method="POST">
-                    <button>Delete</button>
+
+                <!-- DELETE
+                     Always enabled so you can delete any task without completing it first.
+                     onsubmit confirm: Cancel returns false, so the form is not sent. -->
+                <form action="{{ url_for('delete', todo_id=todo.id) }}" method="POST"
+                    onsubmit="return confirm('Delete this task?')">
+                    <input type="hidden" name="filter" value="{{ todo_filter }}">
+                    <input type="hidden" name="q" value="{{ q }}">
+                    <button type="submit">Delete</button>
+                </form>
+
+                <!-- UPDATE TITLE
+                     method POST. HTML forms cannot send PUT.
+                     Only the title is edited here. -->
+                <form action="{{ url_for('update', todo_id=todo.id) }}" method="POST">
+                    <input type="hidden" name="filter" value="{{ todo_filter }}">
+                    <input type="hidden" name="q" value="{{ q }}">
+                    <input type="text" name="title" value="{{ todo.title }}">
+                    <input type="date" name="due_date" value="{{todo.due_date[:10]}}" required>
+                    <button>update</button>
                 </form>
             </div>
         </div>
         {% endfor %}
     </div>
+    {% else %}
+    <p class="empty-message">NO todos found. Add one above</p>
+    {% endif %}
 </body>
 
 </html>
