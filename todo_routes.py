@@ -201,7 +201,7 @@ def todos():
         return render_template("index.html", todos=todos_list, q=q, todo_filter=todo_filter, counts=counts)
     except sqlite3.Error as e:
         # If the database read fails, still show the page, with the error message.
-        return render_template("index.html", todos=[], q=q, error=f"Database error: {e}")
+        return render_template("index.html", todos=[], q=q, counts={"all": 0, "active": 0, "completed": 0, "overdue": 0}, error=f"Database error: {e}", todo_filter="all")
 
 
 # CHECK / UNCHECK

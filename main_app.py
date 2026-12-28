@@ -64,10 +64,6 @@ def should_start_scheduler():
 # Start the local server only when this file is run directly: python app_todo.py
 # If another file imports app_todo, the server does not start by itself.
 if __name__ == "__main__":
-    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
-        #daemon=True means this background loop stops when Flask stops.
-        thread = threading.Thread(target=start_daily_reminder, daemon=True)
-        thread.start()
-        print("Background reminder thread started. It sends emails at 11:10 AM every day.")
-
+    # GitHub actions now sends the reminder every 12 hours.
+    # Do not start the old local 11:10 AM thread.
     app.run(debug=True)
