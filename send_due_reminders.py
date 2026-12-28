@@ -61,7 +61,7 @@ def send_due_reminders():
     message = EmailMessage()
     message["From"] = mail_from
     message["To"] = mail_to
-    message["Subject"] = "Todo remainder: due today or overdue"
+    message["Subject"] = "Todo reminder: due today or overdue"
     message.set_content(body)
 
 

@@ -1,0 +1,35 @@
+# this file tells github when to run reminder email.
+name: Send todo reminders
+
+on:
+# Github reads cron in UTC.
+# */12 means every 12 hours: 00:00 UTC, 12:00 UTC.
+  schedule:
+    - cron: "0 */12 * * *"
+
+# Lets you click "Run workflow" on github to test without waiting 12 hours.
+  workflow_dispatch:
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      # Download this repo onto GitHub's temporary computer.
+      - uses: actions/checkout@v4
+
+      # Install python on that computer.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Install the same packages your laptop uses.
+      - run: pip install -r requirements.txt
+
+      # Run the reminder script.
+      # secrets. * come from GitHub secrets. We will add those in step 2.
+      - run: python send_due_reminders.py
+        env:
+          MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
