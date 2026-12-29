@@ -1,0 +1,34 @@
+# This file tells GitHub to run pytest automatically.
+name: Run tests
+
+
+on:
+  #Run when you push commits.
+  push:
+  #Also run when when a pull request is opened or updated.
+  pull_request:
+  # lets you click "Run workflow" on Github.
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+     # Download this repo onto GitHub's temporary computer.
+     - uses: actions/checkout@v4
+     # Install python on that computer.
+     - uses: actions/setup-python@v5
+       with:
+        python-version: "3.12"
+
+    # Install Flask, pytest, and the other packages.
+     - run: pip install -r requirements.txt
+
+     # Run pytest.
+     # Github does not have your .env file, so we give a dummy SECRET_KEY.
+     #This is only for tests. DO not put your real SECRET_KEY here.
+     - run: pytest -m pytest test_todos.py
+       env:
+        SECRET_KEY: "dummy-secret-key"
+
+
