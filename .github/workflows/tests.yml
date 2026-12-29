@@ -27,7 +27,7 @@ jobs:
      # Run pytest.
      # Github does not have your .env file, so we give a dummy SECRET_KEY.
      #This is only for tests. DO not put your real SECRET_KEY here.
-     - run: pytest -m pytest test_todos.py
+     - run: python -m pytest test_todos.py
        env:
         SECRET_KEY: "dummy-secret-key"
 
