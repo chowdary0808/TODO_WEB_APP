@@ -58,6 +58,8 @@
          value="{{ q }}" keeps the typed text after the search. -->
     <form action="{{ url_for('todos') }}" method="GET" class="input-container">
         <input type="text" name="q" placeholder="Search todos" value="{{ q }}">
+        <input type="hidden" name="filter" value="{{ todo_filter}}">
+        <input type="hidden" name="priority" value="{{ priority_filter }}">
         <button type="submit">Search</button>
     </form>
 
@@ -65,12 +67,17 @@
     <div class="filters">
         <!-- Python sends todo_filter ('all', 'overdue', 'completed', or 'active').
              Whichever button matches gets the extra "active-filter" class so it stays colored. -->
-        <a class="app-button {% if todo_filter == 'all' %}active-filter{% endif %}" href="{{url_for('todos', filter='all', q=q)}}">ALL ({{counts["all"] }})</a>
-        <a class="app-button {% if todo_filter == 'overdue' %}active-filter{% endif %}" href="{{url_for('todos', filter='overdue', q=q)}}">OVERDUE ({{counts["overdue"] }})</a> 
-        <a class="app-button {% if todo_filter == 'completed' %}active-filter{% endif %}" href="{{url_for('todos', filter='completed', q=q)}}">COMPLETED ({{counts["completed"] }})</a>
-        <a class="app-button {% if todo_filter == 'active' %}active-filter{% endif %}" href="{{url_for('todos', filter='active', q=q)}}">ACTIVE ({{counts["active"] }})</a>
-
+             <a class="app-button {% if todo_filter == 'all' %}active-filter{% endif %}" href="{{url_for('todos', filter='all', q=q, priority=priority_filter)}}">ALL ({{counts["all"] }})</a>
+             <a class="app-button {% if todo_filter == 'overdue' %}active-filter{% endif %}" href="{{url_for('todos', filter='overdue', q=q, priority=priority_filter)}}">OVERDUE ({{counts["overdue"] }})</a>
+             <a class="app-button {% if todo_filter == 'completed' %}active-filter{% endif %}" href="{{url_for('todos', filter='completed', q=q, priority=priority_filter)}}">COMPLETED ({{counts["completed"] }})</a>
+             <a class="app-button {% if todo_filter == 'active' %}active-filter{% endif %}" href="{{url_for('todos', filter='active', q=q, priority=priority_filter)}}">ACTIVE ({{counts["active"] }})</a>
     </div>  
+    <div class="filters">
+        <a class="app-button {% if priority_filter == '' %}active-filter{% endif %}" href="{{url_for('todos', filter=todo_filter, q=q)}}">ANY PRIORITY</a>
+        <a class="app-button {% if priority_filter == 'low' %}active-filter{% endif %}" href="{{url_for('todos', filter=todo_filter, q=q, priority='low')}}">LOW</a>
+        <a class="app-button {% if priority_filter == 'medium' %}active-filter{% endif %}" href="{{url_for('todos', filter=todo_filter, q=q, priority='medium')}}">MEDIUM</a>
+        <a class="app-button {% if priority_filter == 'high' %}active-filter{% endif %}" href="{{url_for('todos', filter=todo_filter, q=q, priority='high')}}">HIGH</a>
+    </div>
 
 
     <!-- EMPTY STATE
@@ -80,8 +87,8 @@
         {% for todo in todos %}
         <div class="todo">
             <!-- completed adds the strike-through class from CSS. -->
-            <!-- <p class="{% if todo.completed %}completed{% endif %}">{{ todo.title }}</p> -->
-            <p>{{ todo.title }}</p>
+            <p class="{% if todo.completed %}completed{% endif %}">{{ todo.title }}</p>
+
 
             <!-- overdue adds the red class only when Python set todo.overdue to True. -->
             <small class="{% if todo.overdue %}overdue{% endif %}">{{ todo.due_text }}</small>
@@ -97,6 +104,7 @@
                     <!-- Hidden fields travel with the POST so python knows which tab we were on.-->
                     <input type="hidden" name="filter" value="{{ todo_filter }}">
                     <input type="hidden" name="q" value="{{ q }}">
+                    <input type="hidden" name="priority_filter" value="{{ priority_filter }}">
                     {% if todo.completed %}
                     <button type ="submit">Completed</button>
                     {% else %}
@@ -111,6 +119,7 @@
                     onsubmit="return confirm('Delete this task?')">
                     <input type="hidden" name="filter" value="{{ todo_filter }}">
                     <input type="hidden" name="q" value="{{ q }}">
+                    <input type="hidden" name="priority_filter" value="{{ priority_filter }}">
                     <button type="submit">Delete</button>
                 </form>
 
@@ -120,6 +129,7 @@
                 <form action="{{ url_for('update', todo_id=todo.id) }}" method="POST">
                     <input type="hidden" name="filter" value="{{ todo_filter }}">
                     <input type="hidden" name="q" value="{{ q }}">
+                    <input type="hidden" name="priority_filter" value="{{ priority_filter }}">
                     <input type="text" name="title" value="{{ todo.title }}">
                     <input type="date" name="due_date" value="{{todo.due_date[:10]}}" required>
                     <!-- name = "priority" must match python: request.form.get("priority").

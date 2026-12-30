@@ -136,3 +136,38 @@ def test_can_update_todo():
     assert delete_response.status_code == 200
     assert "Task deleted" in delete_html
     assert new_title not in delete_html
+
+
+def test_priority_filter_shows_only_matching_todos():
+    client = main_app.app.test_client()
+
+    high_title = "pytest priority high"
+    low_title = "pytest priority low"
+
+    client.post(
+        "/todos",
+        data={"todo": high_title, "due_date": "2026-12-31", "priority": "high"},
+        follow_redirects=True,
+    )
+    client.post(
+        "/todos",
+        data={"todo": low_title, "due_date": "2026-12-31", "priority": "low"},
+        follow_redirects=True,
+    )
+
+    response = client.get("/todos?priority=high")
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    assert high_title in html
+    assert low_title not in html
+
+    conn = get_db_connection()
+    rows = conn.execute(
+        "SELECT id FROM todos WHERE title IN (?, ?)",
+        (high_title, low_title),
+    ).fetchall()
+    conn.close()
+
+    for row in rows:
+        client.post(f"/delete/{row['id']}", follow_redirects=True)

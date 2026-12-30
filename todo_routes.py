@@ -35,8 +35,10 @@ def todos_redirect():
     # request.args is used id the values came from the URL instead.
     todo_filter = request.form.get("filter") or request.args.get("filter", "all")
     q = request.form.get("q") or request.args.get("q", "")
-    return redirect(url_for("todos", filter=todo_filter, q=q))
-def get_todo_counts(conn):
+    priority_filter = request.form.get("priority_filter") or request.args.get("priority", "")
+    return redirect(url_for("todos", filter=todo_filter, q=q, priority=priority_filter))
+
+def get_todo_counts(conn, q="", priority_filter=""):
     # This function asks SQLite for 4 numbers: all, active, completed, overdue.
     #COUNT(*) means: count how many rows match the rule:
 
@@ -44,24 +46,34 @@ def get_todo_counts(conn):
     # Overdue uses this so python and SQL compare the same local day.
     today_str = date.today().isoformat()
 
+    # Extra SQL used by evert count, so LOW / Search shirk the numbers too.
+    extra_sql = ""
+    extra_params = []
+    if q:
+        extra_sql += " AND title LIKE ?"
+        extra_params.append(f"%{q}%")
+    if priority_filter in ("low", "medium", "high"):
+        extra_sql += " AND priority = ?"
+        extra_params.append(priority_filter)
+
+
     # Count every row in the todos table. NO WHERE means every task.
     # fetchone() gets the one result row. [0] takes the number out  of that row.
-    all_count = conn.execute("SELECT COUNT(*) FROM todos").fetchone()[0]
+    all_count = conn.execute("SELECT COUNT(*) FROM todos WHERE 1=1" + extra_sql, extra_params,).fetchone()[0]
 
     # Count only unfinished tasks. completed = 0 means not done.
     active_count = conn.execute(
-        "SELECT COUNT(*) FROM todos WHERE completed = 0"
+        "SELECT COUNT(*) FROM todos WHERE completed = 0" + extra_sql, extra_params,
     ).fetchone()[0]
     # Count only completed tasks. completed = 1 means done.
     completed_count = conn.execute(
-        "SELECT COUNT(*) FROM todos WHERE completed = 1"
+        "SELECT COUNT(*) FROM todos WHERE completed = 1" + extra_sql, extra_params,
     ).fetchone()[0]
 
     # Count unfinished tasks whose due date is before today.
     # The ? is filled by today_str, so the date is not glued into the SQL text.
     overdue_count = conn.execute(
-        "SELECT COUNT(*) FROM todos WHERE completed = 0 AND due_date < ?",
-        (today_str,),
+        "SELECT COUNT(*) FROM todos WHERE completed = 0 AND due_date < ?" + extra_sql, [today_str] + extra_params,
     ).fetchone()[0]
 
     #Hand the 4 numbers back as a dict.
@@ -149,6 +161,10 @@ def todos():
         # if url has no filter, use "all" as default
         todo_filter = request.args.get("filter", "all")
 
+        #priority filter comes from the URL: / todos?priority=high
+        # "" means no priority filter, so every priority is shown.
+        priority_filter = request.args.get("priority", "").strip().lower()
+
         # start with a basic SQL query to select all todos where 1=1 is always true
         # this allows us to add conditions later without worrying about the initial query
         sql = "select * from todos where 1=1"
@@ -171,13 +187,18 @@ def todos():
             sql += " AND completed = 0 AND due_date < ?"
             params.append(today_str)
 
+        # Only add the priority rule when the URL asked for low, medium, or high.
+        if priority_filter in ("low", "medium", "high"):
+            sql += " AND priority = ?"
+            params.append(priority_filter)
+
         # Earliest due date first
         sql += " ORDER BY due_date ASC"
         db_todos = conn.execute(sql, params).fetchall()
 
         # Count ALL/ACTIVE/COMPLETED/OVERDUE tasks.
         #This must happen BEFORE conn.close(), because it still needs the database.
-        counts = get_todo_counts(conn)
+        counts = get_todo_counts(conn, q, priority_filter)
         # Close the database after both the list and the counts are loaded.
         conn.close()
 
@@ -198,10 +219,10 @@ def todos():
             todos_list.append(item)
 
         # q is sent back so the search box still shows what was typed.
-        return render_template("index.html", todos=todos_list, q=q, todo_filter=todo_filter, counts=counts)
+        return render_template("index.html", todos=todos_list, q=q, todo_filter=todo_filter, counts=counts,priority_filter=priority_filter)
     except sqlite3.Error as e:
         # If the database read fails, still show the page, with the error message.
-        return render_template("index.html", todos=[], q=q, counts={"all": 0, "active": 0, "completed": 0, "overdue": 0}, error=f"Database error: {e}", todo_filter="all")
+        return render_template("index.html", todos=[], q=q, counts={"all": 0, "active": 0, "completed": 0, "overdue": 0}, error=f"Database error: {e}", todo_filter="all", priority_filter="")
 
 
 # CHECK / UNCHECK
